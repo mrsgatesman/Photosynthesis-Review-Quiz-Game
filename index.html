@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photosynthesis Garden Review</title>
+<meta name="claude:search" content="A flower-themed multiple choice review game about photosynthesis for biology students. Players pick 10, 15, 20 or 25 questions, answer each once, read a short explanation after every answer, and see their total score at the end. Correct answers make flowers rain down and grow a garden. Similar to a classroom quiz or flashcard review game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/*
+VOICE: cheerful, encouraging classroom game, calm enough to read explanations.
+IDEA: a seed packet and garden bed; every right answer plants a flower in your garden.
+PICTURE: sunny garden scene on the start screen; a growing flower row under each question.
+COLOUR and TYPE: leaf green dominant, warm cream ground, petal pink accent; Fredoka titles, Nunito text.
+LAYOUT: one centred card column up to 760px, garden band at the bottom, stacks naturally on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7ec,#10201a);--card:light-dark(#ffffff,#183026);--ink:light-dark(#1d3324,#eef6ea);--soft:light-dark(#55705d,#b5ccb9);
+--leaf:light-dark(#2f8a4c,#5cc27c);--leafD:light-dark(#1f6a37,#3f9e5f);--leafL:light-dark(#e3f3e4,#20402f);
+--petal:light-dark(#e6467e,#ff7aa8);--petalL:light-dark(#fde4ee,#4a2233);--sun:#ffc93c;--line:light-dark(#dfe8d9,#2c4a3a);
+--good:light-dark(#2f8a4c,#6fd38f);--goodL:light-dark(#dff3e2,#1d4a2e);--bad:light-dark(#c2334d,#ff8297);--badL:light-dark(#fde3e7,#4b2029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 8% 12%,var(--petalL) 0 60px,transparent 61px),radial-gradient(circle at 94% 30%,var(--leafL) 0 90px,transparent 91px)}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px);color:var(--leafD)}
+:root[data-theme=dark] h1{color:var(--leaf)}
+h2{font-size:clamp(22px,3.6vw,30px)}
+.top{display:flex;align-items:center;gap:10px;padding:12px max(4vw,14px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font:600 19px Fredoka,sans-serif;color:var(--leafD);margin-right:auto}
+:root[data-theme=dark] .brand{color:var(--leaf)}
+.wrap{max-width:780px;margin:0 auto;padding:8px max(4vw,14px) 40px}
+.card{background:var(--card);border-radius:24px;padding:clamp(20px,4vw,36px);box-shadow:0 2px 0 var(--line),0 14px 40px -18px rgba(30,80,40,.35);border:2px solid var(--line)}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 20px;font-weight:800}
+button:focus-visible{outline:3px solid var(--petal);outline-offset:3px}
+.btn{background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leafD)}
+:root[data-theme=dark] .btn{color:#08170e}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--leafD)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.ghost:hover{border-color:var(--leaf)}
+.pink{background:var(--petal);color:#fff;box-shadow:0 4px 0 #a82556}
+.hidden{display:none!important}
+/* start */
+.hero{display:grid;gap:22px}
+.scene{width:100%;height:auto;display:block;border-radius:18px}
+.lead{color:var(--soft);margin:10px 0 0;max-width:60ch}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.count{background:var(--leafL);color:var(--ink);border:2px solid transparent;border-radius:18px;padding:12px 6px;display:grid;justify-items:center;gap:2px;font-weight:800}
+.count b{font:700 28px Fredoka,sans-serif;color:var(--leafD)}
+:root[data-theme=dark] .count b{color:var(--leaf)}
+.count[aria-pressed=true]{border-color:var(--leaf);background:var(--card);box-shadow:0 0 0 3px var(--leafL)}
+.rules{margin:0;padding-left:20px;color:var(--soft)}
+.rules li{margin:3px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:14px;color:var(--soft)}
+/* quiz */
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--soft);font-size:15px;margin-bottom:10px;flex-wrap:wrap}
+.bar{height:12px;background:var(--leafL);border-radius:9px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--leaf),#8fd36a);border-radius:9px;transition:width .4s}
+.q{font-size:clamp(21px,3.4vw,27px);font-family:Fredoka,sans-serif;font-weight:600;margin:0 0 18px;line-height:1.25}
+.diagram{max-width:420px;margin:0 auto 18px;background:#fff;border-radius:16px;padding:8px;border:2px solid var(--line)}
+.diagram svg{width:100%;height:auto;display:block}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-weight:700;min-height:56px}
+.opt .dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--leafL);font:700 15px Fredoka,sans-serif;color:var(--leafD)}
+:root[data-theme=dark] .opt .dot{color:var(--leaf)}
+.opt:not(:disabled):hover{border-color:var(--leaf);background:var(--leafL)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--goodL)}
+.opt.right .dot{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badL)}
+.opt.wrong .dot{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.fb{margin-top:20px;border-radius:18px;padding:16px 18px;border:2px solid}
+.fb.good{background:var(--goodL);border-color:var(--good)}
+.fb.bad{background:var(--badL);border-color:var(--bad)}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb.good h3{color:var(--good)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:6px 0 0}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+/* garden strip */
+.garden{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;min-height:46px;margin-top:22px;padding:6px 10px 0;border-bottom:10px solid #8a5a35;border-radius:4px}
+.garden svg{width:26px;height:40px}
+.garden .sprout{width:16px}
+/* results */
+.score{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,32px);align-items:center}
+.ring{width:clamp(130px,30vw,180px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center}
+.ring div{background:var(--card);width:78%;aspect-ratio:1;border-radius:50%;display:grid;place-content:center}
+.ring b{font:700 clamp(30px,7vw,44px)/1 Fredoka,sans-serif;color:var(--leafD)}
+:root[data-theme=dark] .ring b{color:var(--leaf)}
+.ring span{font-weight:800;color:var(--soft)}
+.review{margin-top:26px;display:grid;gap:10px}
+.rv{border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.rv b{display:block}
+.rv .y{color:var(--bad)}.rv .c{color:var(--good)}
+.rv p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+details summary{cursor:pointer;font-weight:800;color:var(--leafD);min-height:44px;display:flex;align-items:center}
+:root[data-theme=dark] details summary{color:var(--leaf)}
+/* dialog */
+.modal{position:fixed;inset:0;background:rgba(15,35,20,.45);display:grid;place-items:center;padding:16px;z-index:60}
+.modal .card{max-width:420px}
+/* falling flowers */
+#rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#rain svg{position:absolute;top:-60px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(calc(100vh + 120px)) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){#rain svg{animation-duration:2.2s!important}.bar i{transition:none}}
+@media(max-width:600px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.score{grid-template-columns:1fr;justify-items:center;text-align:center}.top .ghost{padding:8px 14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><use href="#flw" fill="#e6467e"/></svg>Photosynthesis Garden</div>
+  <button class="ghost" id="homeBtn">◀ Back to start</button>
+  <button class="ghost" id="restartBtn">↻ Start over</button>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="flw"><g transform="translate(20 20)"><ellipse rx="6.5" ry="11" cy="-9"/><ellipse rx="6.5" ry="11" cy="-9" transform="rotate(72)"/><ellipse rx="6.5" ry="11" cy="-9" transform="rotate(144)"/><ellipse rx="6.5" ry="11" cy="-9" transform="rotate(216)"/><ellipse rx="6.5" ry="11" cy="-9" transform="rotate(288)"/><circle r="6" fill="#ffc93c"/></g></g>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <!-- START -->
+  <section id="start" class="card hero">
+    <svg class="scene" viewBox="0 0 700 230" role="img" aria-label="A sunny garden with flowers growing toward the sun">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient>
+      <radialGradient id="sunG"><stop offset=".55" stop-color="#ffd85a"/><stop offset="1" stop-color="#ffd85a" stop-opacity="0"/></radialGradient></defs>
+      <rect width="700" height="230" fill="url(#sky)"/>
+      <circle cx="600" cy="58" r="70" fill="url(#sunG)"/><circle cx="600" cy="58" r="34" fill="#ffc93c"/>
+      <g stroke="#ffd85a" stroke-width="3" opacity=".7"><path d="M560 90 L470 150"/><path d="M575 100 L520 175"/><path d="M548 76 L420 120"/></g>
+      <path d="M0 175 Q170 140 350 168 T700 160 V230 H0Z" fill="#8fd36a"/>
+      <path d="M0 196 Q200 175 380 195 T700 188 V230 H0Z" fill="#4ea55f"/>
+      <g id="stems"></g>
+    </svg>
+    <div>
+      <h1>Photosynthesis Garden Review</h1>
+      <p class="lead">Practice what you know about how plants turn light into food. Every correct answer makes flowers rain and plants a flower in your garden.</p>
+    </div>
+    <div>
+      <h2 style="font-size:21px">How many questions this round?</h2>
+      <div class="counts" id="counts"></div>
+    </div>
+    <ul class="rules">
+      <li>You get one try at each question.</li>
+      <li>After you answer, you will see the correct answer and why.</li>
+      <li>Your total score shows at the end. Each new round gives you different questions.</li>
+    </ul>
+    <div class="row"><button class="btn" id="go" style="font-size:19px;padding:12px 30px">Start growing 🌱</button><span class="note" id="bankNote"></span></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="meta"><span id="qnum"></span><span id="qscore"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="q" id="qtext"></p>
+    <div id="qdiag"></div>
+    <div class="opts" id="opts"></div>
+    <div id="fb"></div>
+    <div class="garden" id="garden" aria-label="Your garden"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="card hidden">
+    <div class="score">
+      <div class="ring" id="ring"><div><b id="pct"></b><span id="frac"></span></div></div>
+      <div><h2 id="rtitle"></h2><p class="lead" id="rmsg"></p>
+        <div class="row" style="margin-top:16px"><button class="btn" id="again">Play again with new questions</button><button class="ghost" id="toStart">Choose a different length</button></div></div>
+    </div>
+    <div class="garden" id="garden2" aria-label="The garden you grew"></div>
+    <div id="reviewBox"></div>
+  </section>
+</main>
+
+<div class="modal hidden" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="card"><h2 id="cTitle" style="font-size:24px">Leave this round?</h2><p class="lead" id="cMsg">Your progress in this round will be lost.</p>
+  <div class="row" style="margin-top:16px"><button class="pink" id="cYes">Yes, leave</button><button class="ghost" id="cNo">Keep playing</button></div></div>
+</div>
+<div id="rain" aria-hidden="true"></div>
+
+<script>
+{
+/* ---------- Diagram of a chloroplast (a = granum, b = stroma, c = thylakoid) ---------- */
+const disc=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="6" fill="#3fa34d" stroke="#1f6a37" stroke-width="1.5"/>`;
+const stack=(x,y,n)=>Array.from({length:n},(_,i)=>disc(x,y-i*8)).join('');
+const CHLORO=`<svg viewBox="0 0 400 230" role="img" aria-label="Diagram of a chloroplast with three labels: a, b and c">
+<ellipse cx="190" cy="118" rx="150" ry="88" fill="#c9ecb0" stroke="#2f8a4c" stroke-width="5"/>
+<ellipse cx="190" cy="118" rx="140" ry="79" fill="none" stroke="#2f8a4c" stroke-width="2"/>
+${stack(120,150,6)}${stack(185,110,5)}${stack(250,155,6)}${stack(150,95,3)}${stack(240,95,4)}
+<path d="M142 140 Q165 128 163 110 M207 105 Q225 115 228 140" stroke="#3fa34d" stroke-width="4" fill="none"/>
+<rect x="8" y="150" width="44" height="34" rx="6" fill="#fff" stroke="#333" stroke-width="2"/><text x="30" y="174" font-size="20" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#222">a</text>
+<path d="M52 167 L96 140" stroke="#222" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="348" y="20" width="44" height="34" rx="6" fill="#fff" stroke="#333" stroke-width="2"/><text x="370" y="44" font-size="20" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#222">b</text>
+<path d="M348 44 L296 120" stroke="#222" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="348" y="176" width="44" height="34" rx="6" fill="#fff" stroke="#333" stroke-width="2"/><text x="370" y="200" font-size="20" text-anchor="middle" font-family="sans-serif" font-weight="700" fill="#222">c</text>
+<path d="M348 192 L275 156" stroke="#222" stroke-width="2.5" marker-end="url(#ar)"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#222"/></marker></defs>
+</svg>`;
+
+/* ---------- Question bank ----------
+   o = options, a = index (or array of accepted indexes), keep = do not shuffle options, g = near-duplicate group, d = show diagram, why = remediation */
+const BANK=[
+// Kahoot
+{id:'k1',q:'Photosynthesis is performed by',o:['autotrophs','heterotrophs','both autotrophs and heterotrophs'],a:0,keep:1,g:'auto',why:'Autotrophs ("self-feeders") such as plants and algae make their own food using light energy. Heterotrophs, like animals, must eat other organisms to get energy.'},
+{id:'k2',q:'The reactants of photosynthesis include',o:['carbon dioxide and glucose','carbon dioxide and oxygen','carbon dioxide and water','carbon dioxide and carbohydrates'],a:2,g:'react',why:'Reactants are what goes in: 6CO₂ + 6H₂O (plus light energy) → C₆H₁₂O₆ + 6O₂. Glucose and oxygen are products, not reactants.'},
+{id:'k3',q:'The products of photosynthesis include',o:['oxygen and water','oxygen and carbon dioxide','oxygen and chlorophyll','oxygen and glucose'],a:3,g:'prod',why:'Products are what comes out: glucose (C₆H₁₂O₆) and oxygen (O₂). Water and carbon dioxide are used up, and chlorophyll is a pigment that is not made by the reaction.'},
+{id:'k4',q:'In addition to water and carbon dioxide, photosynthesis also requires',o:['light','chlorophyll','energy storing compounds','all of these'],a:3,keep:1,why:'Light supplies the energy, chlorophyll captures it, and the energy storing compounds ATP and NADPH carry that energy to the Calvin cycle. All three are needed.'},
+{id:'k5',q:'Short term energy storing compounds include',o:['NADPH','ATP','glucose','all of these'],a:[0,1],keep:1,why:'ATP and NADPH are the short term energy carriers made in the light dependent reactions. Glucose is the long term energy storing compound, so "all of these" is not correct.'},
+{id:'k6',q:'Energy is stored by ____ chemical bonds and released by ____ chemical bonds.',o:['creating, creating','breaking, breaking','breaking, creating','creating, breaking'],a:3,keep:1,why:'Building (creating) bonds, like building glucose, stores energy in the molecule. Breaking those bonds, like during cellular respiration, releases the energy.'},
+{id:'k7',q:'The light dependent reactions occur in the',o:['thylakoids of mitochondria','stroma of mitochondria','thylakoids of chloroplasts','stroma of chloroplasts'],a:2,g:'ldloc',why:'The light dependent reactions happen in the thylakoid membranes of chloroplasts, where chlorophyll is. Mitochondria do not have thylakoids, and the stroma is where the Calvin cycle happens.'},
+{id:'k8',q:'Oxygen is a byproduct of the',o:['light dependent reactions','light independent reactions'],a:0,keep:1,g:'o2',why:'When water is split in the light dependent reactions, oxygen is released as a byproduct. The light independent reactions (Calvin cycle) use CO₂ and make glucose.'},
+{id:'k9',q:'ATP and NADPH are produced as short term energy storing compounds during',o:['light dependent reactions','light independent reactions'],a:0,keep:1,g:'atpmade',why:'The light dependent reactions turn light energy into the short term energy in ATP and NADPH. The light independent reactions then use them up to build glucose.'},
+{id:'k10',q:'In the photosystems, chlorophyll absorbs the energy of the sun and creates',o:['high energy electrons','NADPH','ATP','oxygen'],a:0,why:'Light energizes electrons in chlorophyll, creating high energy electrons. Those electrons then move down the electron transport chain, which is what later makes ATP and NADPH.'},
+{id:'k11',q:'When water is split during the light dependent reactions',o:['oxygen is produced','ATP is produced','both of these'],a:2,keep:1,why:'Splitting water releases oxygen and replaces electrons lost by chlorophyll. Those electrons move through the electron transport chain, which helps make ATP, so both happen.'},
+{id:'k12',q:'The Calvin cycle occurs in the',o:['stroma of cells','thylakoids of cells','stroma of chloroplasts','thylakoids of chloroplasts'],a:2,g:'cvloc',why:'The Calvin cycle (light independent reactions) happens in the stroma, the fluid inside the chloroplast that surrounds the thylakoids.'},
+{id:'k13',q:'The steps of the light independent reactions require',o:['carbon dioxide','water','oxygen','glucose'],a:0,g:'co2',why:'The Calvin cycle takes carbon dioxide from the air and uses ATP and NADPH to build it into glucose. Water is used in the light dependent reactions, and glucose is the product.'},
+{id:'k14',q:'Which factor does NOT affect the rate of photosynthesis?',o:['concentration of water','concentration of CO₂','pH','all can affect the rate of photosynthesis'],a:3,keep:1,why:'Water and CO₂ are reactants, and pH affects the enzymes that run photosynthesis. Light intensity and temperature matter too. All of these can change the rate.'},
+{id:'k15',q:'Where are the photosystems (contain chlorophyll) located?',d:1,o:['a','b','c','both a and c'],a:3,keep:1,why:'Photosystems sit in thylakoid membranes. Label a is a granum (a stack of thylakoids) and label c is a thylakoid, so both a and c have photosystems. Label b is the stroma.'},
+{id:'k16',q:'In the diagram, what is b called?',d:1,o:['the stroma','the thylakoids'],a:0,keep:1,why:'Label b points to the fluid filled space around the stacks. That is the stroma, where the Calvin cycle happens. The thylakoids are the flat green discs.'},
+{id:'k17',q:'In the diagram, what is structure a?',d:1,o:['grana (stacks of thylakoids)','stroma','stomata','magic'],a:0,why:'Structure a is a granum, a stack of thylakoids that looks like a stack of coins. Stomata are pores on a leaf, not parts of the chloroplast.'},
+{id:'k18',q:'What happens in structure a (the thylakoid membranes)?',o:['light reactions','dark reactions','light independent reactions','the Calvin cycle'],a:0,g:'ldloc2',why:'The thylakoid membranes hold chlorophyll, so the light reactions happen there. Dark reactions, light independent reactions and the Calvin cycle are all names for what happens in the stroma.'},
+{id:'k19',q:'C₆H₁₂O₆ is the chemical formula of',o:['glucose','oxygen','ATP','lactose'],a:0,why:'C₆H₁₂O₆ has 6 carbons, 12 hydrogens and 6 oxygens. That is glucose, the sugar made by photosynthesis. Oxygen gas is O₂.'},
+{id:'k20',q:'Most green plants are',o:['heterotrophs','autotrophs','both heterotrophs and autotrophs','smart'],a:1,keep:1,g:'auto',why:'Green plants make their own food through photosynthesis, so they are autotrophs (producers).'},
+{id:'k21',q:'The dark reactions of photosynthesis are also known as the',o:['Calvin cycle','light dependent reaction','Krebs cycle','light reactions'],a:0,why:'"Dark reactions" is another name for the light independent reactions, the Calvin cycle. They do not need light directly. The Krebs cycle is part of cellular respiration.'},
+{id:'k22',q:'Which energy transformation occurs first in a chloroplast?',o:['light to light','light to chemical','ATP to light','chemical to chemical'],a:1,why:'First, chlorophyll captures light energy and the light dependent reactions store it as chemical energy in ATP and NADPH. That is light to chemical.'},
+{id:'k23',q:'Which of the following is true of the light reaction?',o:['it requires light','it does not require light','it produces CO₂','it only takes place in heterotrophs'],a:0,why:'The light reactions need light to energize electrons in chlorophyll. They release O₂, not CO₂, and they happen in autotrophs.'},
+{id:'k24',q:'Which of the following is true of the dark reaction?',o:['it requires light','it does not require light','it produces CO₂','it only takes place in heterotrophs'],a:1,why:'The dark reaction (Calvin cycle) does not use light directly. It uses ATP and NADPH from the light reactions. It uses up CO₂ instead of producing it.'},
+{id:'k25',q:'What energy transformation takes place in photosynthesis overall?',o:['light to chemical','chemical to light','chemical to chemical','light to light'],a:0,g:'xform',why:'Overall, photosynthesis captures light energy from the sun and stores it as chemical energy in the bonds of glucose.'},
+// Formative: Must Know Practice, light dependent reactions
+{id:'a1',q:'The light dependent reactions occur in the ____ of chloroplasts.',o:['stroma','thylakoid'],a:1,keep:1,g:'ldloc',why:'The light dependent reactions happen in the thylakoid membranes, where chlorophyll and the photosystems are found.'},
+{id:'a2',q:'The purpose of the light dependent reactions is to convert ____ into short-term chemical energy.',o:['long-term chemical energy','short-term chemical energy','light energy'],a:2,keep:1,why:'The light dependent reactions capture light energy and convert it into short term chemical energy (ATP and NADPH).'},
+{id:'a3',q:'The purpose of the light dependent reactions is to convert light energy into ____.',o:['long-term chemical energy','short-term chemical energy','light energy'],a:1,keep:1,why:'Light energy becomes short term chemical energy stored in ATP and NADPH. Long term chemical energy (glucose) is made later in the Calvin cycle.'},
+{id:'a4',q:'The light dependent reactions require the reactant ____.',o:['water','carbon dioxide','glucose','oxygen'],a:0,why:'Water is split in the light dependent reactions to replace electrons and release oxygen. Carbon dioxide is the reactant of the Calvin cycle instead.'},
+{id:'a5',q:'Besides water, the light dependent reactions also require ____.',o:['light and chlorophyll','ATP and NADPH','NADP⁺ and ADP','glucose'],a:0,why:'Light provides the energy and chlorophyll absorbs it. ATP and NADPH are what these reactions make, not what they need.'},
+{id:'a6',q:'The light dependent reactions require the electron acceptors ____.',o:['NADP⁺ and ADP','ATP and NADPH','light and chlorophyll','oxygen'],a:0,why:'NADP⁺ and ADP are the "empty" carriers. NADP⁺ picks up electrons (and H⁺) to become NADPH, and ADP picks up a phosphate to become ATP.'},
+{id:'a7',q:'The light dependent reactions make a by-product called ____.',o:['oxygen','glucose','water','carbon dioxide'],a:0,g:'o2',why:'Oxygen is released when water molecules are split. The plant lets it out through stomata, and we breathe it.'},
+{id:'a8',q:'The light dependent reactions produce the energy-storing intermediates ____.',o:['ATP and NADPH','NADP⁺ and ADP','glucose','light and chlorophyll'],a:0,g:'atpmade',why:'ATP and NADPH are the energy-storing intermediates. They carry energy from the thylakoids to the stroma for the Calvin cycle.'},
+// Formative: Must Know Practice, Calvin cycle
+{id:'b1',q:'The light independent reactions (Calvin cycle) occur in the ____ of chloroplasts.',o:['stroma','thylakoid'],a:0,keep:1,g:'cvloc',why:'The Calvin cycle happens in the stroma, the fluid around the thylakoids. That is where the enzymes that build glucose are.'},
+{id:'b2',q:'The purpose of the Calvin cycle is to convert ____ into long-term chemical energy.',o:['long-term chemical energy','short-term chemical energy','light energy'],a:1,keep:1,why:'The Calvin cycle uses the short term chemical energy in ATP and NADPH and stores it as long term chemical energy in glucose.'},
+{id:'b3',q:'The purpose of the Calvin cycle is to convert short-term chemical energy into ____.',o:['long-term chemical energy','short-term chemical energy','light energy'],a:0,keep:1,why:'The energy in ATP and NADPH is moved into glucose, a long term energy storing compound.'},
+{id:'b4',q:'The Calvin cycle requires the reactant ____.',o:['carbon dioxide','water','oxygen','glucose'],a:0,g:'co2',why:'Carbon dioxide provides the carbon atoms that get built into glucose. Water is needed by the light dependent reactions instead.'},
+{id:'b5',q:'The Calvin cycle requires the short-term energy storing compounds ____.',o:['ATP and NADPH','NADP⁺ and ADP'],a:0,keep:1,why:'ATP and NADPH are the "charged" carriers. The Calvin cycle spends their energy, turning them back into ADP and NADP⁺.'},
+{id:'b6',q:'The Calvin cycle produces a long-term energy storing compound called ____.',o:['glucose','oxygen','ATP and NADPH','water'],a:0,why:'Glucose (C₆H₁₂O₆) stores energy for the long term in its chemical bonds.'},
+{id:'b7',q:'The Calvin cycle produces the electron acceptors ____, which go back to the light dependent reactions.',o:['NADP⁺ and ADP','ATP and NADPH','carbon dioxide','light and chlorophyll'],a:0,why:'After their energy is used, ATP and NADPH become ADP and NADP⁺. These go back to the thylakoids to be recharged.'},
+// Formative: Photosynthesis Overview Checkpoint
+{id:'c1',q:'The products of photosynthesis include',o:['oxygen and glucose','oxygen and water','water and carbon dioxide','carbon dioxide and glucose'],a:0,g:'prod',why:'Photosynthesis makes glucose and oxygen. Water and carbon dioxide are the reactants that go in.'},
+{id:'c2',q:'Chloroplasts are found in',o:['autotrophs','heterotrophs','both autotrophs and heterotrophs'],a:0,keep:1,why:'Chloroplasts are where photosynthesis happens, so they are found in autotrophs like plants and algae. Animals and other heterotrophs do not have them.'},
+{id:'c3',q:'The organelle where photosynthesis occurs is the',o:['nucleus','chloroplast','stroma','thylakoid'],a:1,why:'The chloroplast is the organelle. The stroma and thylakoids are parts inside the chloroplast, not separate organelles.'},
+{id:'c4',q:'The primary pigment in plants, chlorophyll, is found in the',o:['thylakoids of mitochondria','stroma of mitochondria','thylakoids of chloroplasts','stroma of chloroplasts'],a:2,g:'chl',why:'Chlorophyll is built into the thylakoid membranes of chloroplasts, where it captures light.'},
+{id:'c5',q:'The energy stored in glucose is necessary for',o:['passive transport','active transport'],a:1,keep:1,why:'Active transport moves materials against the concentration gradient, which takes energy (ATP made from glucose). Passive transport needs no added energy.'},
+{id:'c6',q:'The light dependent reactions occur in which part of the chloroplast?',o:['thylakoid membrane','stroma','stomata','glucose'],a:0,g:'ldloc2',why:'The light dependent reactions happen in the thylakoid membrane, where the photosystems are.'},
+{id:'c7',q:'The ____ absorbs sunlight.',o:['chlorophyll','electron transport chain','oxygen','water'],a:0,g:'chl',why:'Chlorophyll is the green pigment that absorbs light energy. The electron transport chain uses the energized electrons afterwards.'},
+{id:'c8',q:'____ and ____ are required for the light dependent reactions.',o:['water, oxygen','water, sunlight','oxygen, sunlight','sunlight, carbon dioxide'],a:1,why:'Sunlight provides energy and water is split to supply electrons. Oxygen is a product, and carbon dioxide is used in the Calvin cycle.'},
+{id:'c9',q:'What is made by the electron transport chain during the light dependent reactions?',o:['NADPH + ATP only','oxygen only','both NADPH + ATP and oxygen','glucose and carbon dioxide'],a:2,keep:1,why:'During the light dependent reactions, NADPH and ATP are made and oxygen is released when water is split to keep electrons flowing. Glucose is made later in the Calvin cycle.'},
+{id:'c10',q:'____ and ____ are energy storing intermediates produced in the light dependent reactions and used in the light independent reactions.',o:['sunlight, water','carbon dioxide, oxygen','NADPH, ATP','NADP⁺, ADP'],a:2,g:'atpmade',why:'NADPH and ATP carry energy from the light dependent reactions to the Calvin cycle. NADP⁺ and ADP are their "empty" forms.'},
+{id:'c11',q:'The light independent reactions occur in which part of the chloroplast?',o:['thylakoid membrane','stroma','stomata','glucose'],a:1,g:'cvloc2',why:'The light independent reactions (Calvin cycle) happen in the stroma, the fluid around the thylakoids.'},
+{id:'c12',q:'____ is needed in the light independent reactions to create glucose.',o:['oxygen','water','carbon dioxide','glucose'],a:2,g:'co2',why:'The carbon atoms in glucose come from carbon dioxide taken in through the stomata.'},
+{id:'c13',q:'Photosynthesis transforms ____ energy into ____ energy.',o:['chemical, light','light, light','light, chemical','chemical, chemical'],a:2,keep:1,g:'xform',why:'Photosynthesis captures light energy and stores it as chemical energy in glucose.'},
+{id:'c14',q:'In the Calvin cycle, carbon dioxide is converted into ____.',o:['water','electrons','glucose','oxygen'],a:2,why:'The Calvin cycle uses energy from ATP and NADPH to build carbon dioxide into glucose.'},
+{id:'c15',q:'True or false: the short-term energy stored in ATP and NADPH is used to convert carbon dioxide into glucose.',o:['True','False'],a:0,keep:1,why:'True. ATP and NADPH from the light dependent reactions power the Calvin cycle, which turns CO₂ into glucose.'}
+];
+
+const COUNTS=[10,15,20,25];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PETALS=['#e6467e','#ff8fb7','#ffb13b','#b46ee6','#ff6f61','#f5d142','#ffffff'];
+const flower=(c,size)=>`<svg width="${size}" height="${size}" viewBox="0 0 40 40"><use href="#flw" fill="${c}"/></svg>`;
+
+let count=store.get('pg-count',10), round=null, last=null;
+
+/* start screen */
+$('counts').innerHTML=COUNTS.map(n=>`<button class="count" data-n="${n}" aria-pressed="${n===count}"><b>${n}</b>questions</button>`).join('');
+$('counts').addEventListener('click',e=>{const b=e.target.closest('.count');if(!b)return;count=+b.dataset.n;store.set('pg-count',count);
+  for(const x of $('counts').children)x.setAttribute('aria-pressed',x===b)});
+$('bankNote').textContent=`${BANK.length} questions in the question bank`;
+$('stems').innerHTML=[60,130,205,280,355,430,510,640].map((x,i)=>{const h=40+((i*37)%45),c=PETALS[i%6];
+  return `<path d="M${x} 200 Q${x+8} ${200-h/2} ${x} ${200-h}" stroke="#2f8a4c" stroke-width="4" fill="none"/><ellipse cx="${x+9}" cy="${200-h/2}" rx="9" ry="4" fill="#3fa34d" transform="rotate(-30 ${x+9} ${200-h/2})"/><use href="#flw" fill="${c}" transform="translate(${x-17} ${178-h}) scale(.85)"/>`}).join('');
+
+/* choose questions: unseen first, avoid near-duplicates in one round */
+function pick(n){
+  const valid=new Set(BANK.map(q=>q.id));
+  let seen=store.get('pg-seen',[]).filter(id=>valid.has(id));
+  const fresh=shuffle(BANK.filter(q=>!seen.includes(q.id)));
+  const old=shuffle(BANK.filter(q=>seen.includes(q.id)));
+  const out=[],groups=new Set();
+  const tryAdd=(list,strict)=>{for(const q of list){if(out.length>=n)break;if(out.includes(q))continue;if(strict&&q.g&&groups.has(q.g))continue;out.push(q);if(q.g)groups.add(q.g)}};
+  tryAdd(fresh,true);tryAdd(old,true);tryAdd(fresh,false);tryAdd(old,false);
+  const ids=out.map(q=>q.id);
+  seen=fresh.length<=n?ids.filter(id=>!fresh.some(q=>q.id===id)):seen.concat(ids);
+  if(seen.length>=BANK.length)seen=[];
+  store.set('pg-seen',seen);
+  return shuffle(out).map(q=>{const idx=q.o.map((_,i)=>i),order=q.keep?idx:shuffle(idx);
+    const acc=[].concat(q.a);return {...q,opts:order.map(i=>q.o[i]),ok:order.map(i=>acc.includes(i))}});
+}
+
+function show(id){for(const s of ['start','quiz','results'])$(s).classList.toggle('hidden',s!==id);window.scrollTo({top:0})}
+
+function startRound(){round={qs:pick(count),i:0,score:0,log:[]};last=count;$('garden').innerHTML='';show('quiz');renderQ()}
+
+function renderQ(){
+  const r=round,q=r.qs[r.i];
+  $('qnum').textContent=`Question ${r.i+1} of ${r.qs.length}`;
+  $('qscore').textContent=`🌸 ${r.score} correct`;
+  $('prog').style.width=`${r.i/r.qs.length*100}%`;
+  $('qtext').textContent=q.q;
+  $('qdiag').innerHTML=q.d?`<div class="diagram">${CHLORO}</div>`:'';
+  $('opts').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="dot">${'ABCD'[i]||i+1}</span><span>${esc(o)}</span></button>`).join('');
+  $('fb').innerHTML='';
+}
+
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const r=round,q=r.qs[r.i],i=+b.dataset.i,good=q.ok[i];
+  const btns=[...$('opts').children];
+  btns.forEach((x,k)=>{x.disabled=true;if(q.ok[k])x.classList.add('right');else if(k===i)x.classList.add('wrong');else x.classList.add('dim')});
+  const correct=q.opts.filter((_,k)=>q.ok[k]).join(' or ');
+  if(good){r.score++;rain();grow($('garden'),true)}else grow($('garden'),false);
+  r.log.push({q:q.q,pick:q.opts[i],correct,good,why:q.why});
+  $('qscore').textContent=`🌸 ${r.score} correct`;
+  const lastQ=r.i===r.qs.length-1;
+  $('fb').innerHTML=`<div class="fb ${good?'good':'bad'}"><h3>${good?'Correct! 🌼':'Not quite'}</h3>
+    ${good?'':`<p><b>The correct answer is: ${esc(correct)}</b></p>`}<p>${esc(q.why)}</p></div>
+    <div class="next"><button class="btn" id="nextBtn">${lastQ?'See my score 🌻':'Next question ▶'}</button></div>`;
+  $('nextBtn').focus({preventScroll:true});
+});
+
+$('fb').addEventListener('click',e=>{if(e.target.id!=='nextBtn')return;
+  round.i++;if(round.i<round.qs.length){renderQ();window.scrollTo({top:0,behavior:'smooth'})}else finish()});
+
+function grow(el,good){el.insertAdjacentHTML('beforeend',good
+  ?`<svg viewBox="0 0 26 40" aria-label="flower"><path d="M13 40 V18" stroke="#2f8a4c" stroke-width="3"/><ellipse cx="17" cy="30" rx="5" ry="2.4" fill="#3fa34d" transform="rotate(-30 17 30)"/><use href="#flw" fill="${PETALS[Math.floor(Math.random()*6)]}" transform="translate(1 2) scale(.6)"/></svg>`
+  :`<svg class="sprout" viewBox="0 0 16 40" aria-label="sprout"><path d="M8 40 V28" stroke="#7a9a6a" stroke-width="3"/><ellipse cx="11" cy="28" rx="4" ry="2" fill="#9bb88a"/></svg>`)}
+
+function finish(){
+  const r=round,n=r.qs.length,p=Math.round(r.score/n*100);
+  $('prog').style.width='100%';
+  $('pct').textContent=p+'%';$('frac').textContent=`${r.score} of ${n}`;
+  $('ring').style.background=`conic-gradient(var(--leaf) ${p}%, var(--petalL) 0)`;
+  const [t,m]=p>=90?['Full bloom! 🌻','Amazing work. You really know how plants capture light and make food.']
+    :p>=75?['Growing strong 🌷','Great job! Read the explanations below for the ones you missed, then try a new round.']
+    :p>=50?['Sprouting up 🌱','You are on your way. Review the explanations below and play again to grow your garden.']
+    :['Keep watering 💧','Every round helps. Read the explanations below carefully and try a new set of questions.'];
+  $('rtitle').textContent=t;$('rmsg').textContent=m;
+  $('garden2').innerHTML=$('garden').innerHTML;
+  const miss=r.log.filter(x=>!x.good),hit=r.log.filter(x=>x.good);
+  const item=x=>`<div class="rv"><b>${esc(x.q)}</b>${x.good?`<span class="c">✓ ${esc(x.pick)}</span>`:`<span class="y">Your answer: ${esc(x.pick)}</span><br><span class="c">Correct: ${esc(x.correct)}</span>`}<p>${esc(x.why)}</p></div>`;
+  $('reviewBox').innerHTML=(miss.length?`<h2 style="font-size:22px;margin-top:26px">Questions to review (${miss.length})</h2><div class="review">${miss.map(item).join('')}</div>`:'')
+    +(hit.length?`<details style="margin-top:16px"><summary>Questions you got right (${hit.length})</summary><div class="review">${hit.map(item).join('')}</div></details>`:'');
+  show('results');if(p>=75)rain(60);
+}
+
+function rain(n=34){
+  const box=$('rain'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)n=Math.min(n,10);
+  for(let k=0;k<n;k++){const s=18+Math.random()*26;
+    box.insertAdjacentHTML('beforeend',flower(PETALS[k%PETALS.length],s));
+    const el=box.lastElementChild,d=2.2+Math.random()*2.2;
+    el.style.left=Math.random()*100+'vw';el.style.animationDuration=d+'s';el.style.animationDelay=Math.random()*.9+'s';el.style.setProperty('--r',(Math.random()*720-360)+'deg');
+    setTimeout(()=>el.remove(),(d+1.2)*1000)}
+}
+
+/* navigation with an in-page confirm while a round is running */
+let pending=null;
+const inRound=()=>!$('quiz').classList.contains('hidden')&&round&&round.log.length>0;
+function guard(fn,msg){if(!inRound())return fn();pending=fn;$('cMsg').textContent=msg;$('confirm').classList.remove('hidden');$('cNo').focus()}
+$('cYes').addEventListener('click',()=>{$('confirm').classList.add('hidden');const f=pending;pending=null;f&&f()});
+$('cNo').addEventListener('click',()=>{$('confirm').classList.add('hidden');pending=null});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('confirm').classList.add('hidden')});
+const goHome=()=>{round=null;show('start')};
+$('homeBtn').addEventListener('click',()=>guard(goHome,'You will go back to the start screen and lose your progress in this round.'));
+$('restartBtn').addEventListener('click',()=>guard(startRound,'You will start a new round with new questions and lose your progress in this round.'));
+$('go').addEventListener('click',startRound);
+$('again').addEventListener('click',startRound);
+$('toStart').addEventListener('click',goHome);
+}
+</script>
+</body>
+</html>
